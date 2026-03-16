@@ -1,6 +1,6 @@
-# 🔗 Zapier to Google Sheets Pipeline
+# 🔗 n8n Webhook to Google Sheets Pipeline
 
-A clean 2-step webhook automation pipeline — any webhook fires → data logs instantly to Google Sheets. Built entirely with free tools, zero code.
+A webhook automation pipeline built with **n8n** — any webhook fires → data logs instantly to Google Sheets. Free, no-code, fully exportable workflow JSON included.
 
 Built by **Harwinder Singh** — Operations Architect & AI Automation Engineer
 
@@ -8,20 +8,39 @@ Built by **Harwinder Singh** — Operations Architect & AI Automation Engineer
 
 ## 🚀 What It Does
 ```
-Webhook Trigger (any source)
-        ↓
-Zapier catches the payload (Step 1)
-        ↓
-Google Sheets logs the row (Step 2)
+Any Webhook Source (form, API, app)
+              ↓
+     n8n catches the payload
+              ↓
+  Google Sheets — row appended
 ```
 
 ---
 
 ## 🛠️ Tech Stack
 
-![Zapier](https://img.shields.io/badge/Zapier-Free-orange)
+![n8n](https://img.shields.io/badge/n8n-Workflow%20Automation-orange)
 ![Google Sheets](https://img.shields.io/badge/Google_Sheets-Free-green)
-![No Code](https://img.shields.io/badge/No--Code-Automation-blue)
+![Webhook](https://img.shields.io/badge/Webhook-REST-blue)
+![No Code](https://img.shields.io/badge/No--Code-Automation-purple)
+
+---
+
+## 📸 Workflow Screenshot
+
+![n8n Workflow](screenshots/n8n_workflow.png)
+
+---
+
+## ⚡ Quick Start — Import the Workflow
+
+1. Go to **n8n.io** → sign up free
+2. Click **New Workflow** → **Import from File**
+3. Upload `n8n_workflow.json` from this repo
+4. Connect your Google Sheets account
+5. Select your spreadsheet
+6. Turn workflow **Active**
+7. Copy your webhook URL and start sending data!
 
 ---
 
@@ -39,79 +58,79 @@ Google Sheets logs the row (Step 2)
 
 ---
 
-### Step 2 — Create the 2-Step Zap
+### Step 2 — Set up n8n Workflow
 
-**Trigger — Webhooks by Zapier (Catch Hook)**
-1. Go to **zapier.com** → Create Zap
-2. Search **Webhooks by Zapier** → Select **Catch Hook**
-3. Copy the webhook URL — this is your endpoint
-4. Click **Test Trigger** — send a test payload first
+**Trigger — Webhook node**
+1. Create new workflow in n8n
+2. Add **Webhook** node → HTTP Method: `POST`
+3. Copy the webhook URL
 
-**Action — Google Sheets (Create Spreadsheet Row)**
-1. Add action → search **Google Sheets**
-2. Event: **Create Spreadsheet Row**
+**Action — Google Sheets node**
+1. Add **Google Sheets** node
+2. Operation: **Append Row**
 3. Connect your Google account
 4. Select spreadsheet: `Webhook Pipeline Log`
 5. Map the fields:
 
-| Sheet Column | Zapier Field |
+| Sheet Column | n8n Expression |
 |---|---|
-| Timestamp | `{{zap_meta_human_now}}` |
-| Event Type | `{{event_type}}` |
-| Source | `{{source}}` |
-| Name | `{{data__name}}` |
-| Email | `{{data__email}}` |
-| Phone | `{{data__phone}}` |
-| Status | `{{data__status}}` |
-| Notes | `{{data__notes}}` |
-
-6. Click **Test Action** → check your Google Sheet
-7. Turn Zap **ON**
+| Timestamp | `{{ $json.body.timestamp }}` |
+| Event Type | `{{ $json.body.event_type }}` |
+| Source | `{{ $json.body.source }}` |
+| Name | `{{ $json.body.data.name }}` |
+| Email | `{{ $json.body.data.email }}` |
+| Phone | `{{ $json.body.data.phone }}` |
+| Status | `{{ $json.body.data.status }}` |
+| Notes | `{{ $json.body.data.notes }}` |
 
 ---
 
-## 🧪 Test the Pipeline
-
-Send a test webhook using this curl command:
+### Step 3 — Test the Pipeline
 ```bash
-curl -X POST YOUR_ZAPIER_WEBHOOK_URL \
+curl -X POST YOUR_N8N_WEBHOOK_URL \
   -H "Content-Type: application/json" \
   -d '{
     "event_type": "new_lead",
     "timestamp": "2026-03-16T06:10:00Z",
-    "source": "Website Contact Form",
+    "source": "Website Form",
     "data": {
       "name": "John Smith",
-      "email": "john.smith@example.com",
+      "email": "john@example.com",
       "phone": "+91-98765-43210",
       "status": "New",
-      "notes": "Interested in automation services"
+      "notes": "Test lead from website"
     }
   }'
 ```
 
 ---
 
+## 💡 Real World Use Cases
+
+| Use Case | event_type | Fields |
+|----------|-----------|--------|
+| Website contact form | `contact_form` | name, email, message |
+| Job application | `new_application` | name, position, email |
+| Payment received | `payment` | name, amount, status |
+| New signup | `new_signup` | name, email, plan |
+| Support ticket | `support_ticket` | name, issue, priority |
+
+> Just change the field names in the Google Sheet and re-map in n8n — the webhook structure stays the same!
+
+---
+
 ## 📁 Project Structure
 ```
-zapier-to-sheets-pipeline/
+n8n-webhook-sheets-pipeline/
 ├── webhook_payload_examples/
 │   └── sample_payload.json    # Example webhook payload
-├── screenshots/               # Zap setup screenshots
+├── screenshots/
+│   └── n8n_workflow.png       # Workflow screenshot
+├── n8n_workflow.json          # Importable n8n workflow
 ├── schema.json                # Payload schema + Sheets mapping
 ├── .env.example               # Config template
 └── README.md
 ```
-
----
-
-## 💡 Use Cases
-
-- Lead capture from website forms
-- Job application tracking
-- Customer support ticket logging
-- E-commerce order notifications
-- Any webhook source → Google Sheets instantly
 
 ---
 
