@@ -1,0 +1,42 @@
+{
+  "webhook_payload_schema": {
+    "event_type": {
+      "type": "string",
+      "examples": ["new_lead", "form_submission", "new_signup", "contact_request"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "ISO-8601"
+    },
+    "source": {
+      "type": "string",
+      "examples": ["Website Form", "Landing Page", "API", "Manual"]
+    },
+    "data": {
+      "name": {"type": "string"},
+      "email": {"type": "string"},
+      "phone": {"type": "string"},
+      "status": {
+        "type": "string",
+        "examples": ["New", "Contacted", "Qualified", "Closed"]
+      },
+      "notes": {"type": "string"}
+    }
+  },
+  "google_sheets_mapping": {
+    "A": "Timestamp",
+    "B": "Event Type",
+    "C": "Source",
+    "D": "Name",
+    "E": "Email",
+    "F": "Phone",
+    "G": "Status",
+    "H": "Notes"
+  },
+  "zapier_steps": [
+    "Step 1 — Trigger: Webhooks by Zapier (Catch Hook)",
+    "Step 2 — Action: Formatter by Zapier (normalise timestamp)",
+    "Step 3 — Action: Google Sheets (Append Row)",
+    "Step 4 — Action: Slack or Gmail (Send Alert)"
+  ]
+}
